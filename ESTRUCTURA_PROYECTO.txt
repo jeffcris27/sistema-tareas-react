@@ -1,0 +1,328 @@
+ESTRUCTURA DEL PROYECTO - Sistema de Gestión de Tareas
+=======================================================
+
+sistema1/
+│
+├── 📄 index.html                    # HTML principal
+├── 📄 package.json                  # Dependencias del proyecto
+├── 📄 package-lock.json             # (se genera con npm install)
+├── 📄 .gitignore                    # Archivos ignorados por Git
+│
+├── ⚙️ ARCHIVOS DE CONFIGURACIÓN
+│   ├── tsconfig.json                # Configuración TypeScript
+│   ├── tsconfig.node.json           # Configuración TypeScript para Node
+│   ├── vite.config.ts               # Configuración Vite
+│   ├── tailwind.config.js           # Configuración Tailwind CSS
+│   └── postcss.config.js            # Configuración PostCSS
+│
+├── 📚 DOCUMENTACIÓN
+│   ├── README.md                    # Descripción general
+│   ├── INSTALACION.md               # Guía de instalación
+│   ├── FUNCIONALIDADES.md           # Documentación técnica
+│   ├── QUICK_START.md               # Inicio rápido
+│   ├── EJEMPLOS_USO.md              # Casos prácticos
+│   ├── RESUMEN_PROYECTO.md          # Resumen ejecutivo
+│   └── ESTRUCTURA_PROYECTO.txt      # Este archivo
+│
+├── 📁 public/                       # Archivos estáticos
+│   └── vite.svg                     # Logo de Vite
+│
+├── 📁 src/                          # Código fuente
+│   │
+│   ├── 🎯 ARCHIVOS PRINCIPALES
+│   │   ├── main.tsx                 # Punto de entrada React
+│   │   ├── App.tsx                  # Componente raíz
+│   │   ├── types.ts                 # Definiciones TypeScript
+│   │   ├── data.ts                  # Datos iniciales
+│   │   └── index.css                # Estilos globales
+│   │
+│   └── 📁 components/               # Componentes React
+│       ├── Filtros.tsx              # Sistema de filtros
+│       ├── TablaTask.tsx            # Tabla de tareas
+│       ├── ModalTarea.tsx           # Modal crear/editar
+│       └── Paginacion.tsx           # Controles de paginación
+│
+└── 📁 node_modules/                 # (se genera con npm install)
+
+
+DETALLES DE ARCHIVOS
+=====================
+
+ARCHIVOS DE CONFIGURACIÓN
+--------------------------
+✅ package.json
+   - Nombre del proyecto
+   - Dependencias de producción (React, Lucide)
+   - Dependencias de desarrollo (TypeScript, Vite, Tailwind)
+   - Scripts: dev, build, preview
+
+✅ tsconfig.json
+   - Target: ES2020
+   - JSX: react-jsx
+   - Strict mode activado
+   - Paths y module resolution
+
+✅ vite.config.ts
+   - Plugin de React
+   - Configuración del servidor de desarrollo
+
+✅ tailwind.config.js
+   - Content paths para purge CSS
+   - Configuración de tema (extendible)
+
+✅ postcss.config.js
+   - Plugins: Tailwind CSS y Autoprefixer
+
+
+CÓDIGO FUENTE (src/)
+---------------------
+
+✅ main.tsx (Punto de Entrada)
+   - Importa React y ReactDOM
+   - Renderiza <App /> en #root
+   - StrictMode activado
+
+✅ App.tsx (Componente Principal - 200 líneas)
+   ESTADO:
+   - tareas: Tarea[]
+   - filtros: Filtros
+   - modalAbierto: boolean
+   - tareaEditando: Tarea | null
+   - paginaActual: number
+
+   LÓGICA:
+   - Filtrado de tareas (useMemo)
+   - Ordenamiento por prioridad
+   - Paginación (cálculo de índices)
+   - Handlers para CRUD
+   - Lógica de estados dependientes
+
+   RENDERIZA:
+   - Header con título y botón "Nueva Tarea"
+   - FiltrosComponent
+   - TablaTask
+   - Paginacion
+   - ModalTarea (condicional)
+
+✅ types.ts (Definiciones TypeScript)
+   TIPOS:
+   - EstadoProceso: 'Asignado' | 'Iniciado' | 'Atendido'
+   - EstadoSolucion: 5 opciones + vacío
+   - Prioridad: 'Baja' | 'Media' | 'Alta'
+
+   INTERFACES:
+   - Analista { id, nombre }
+   - Tarea { 9 propiedades }
+   - Filtros { 5 filtros }
+
+✅ data.ts (Datos Iniciales)
+   - analistas: Analista[] (5 analistas)
+   - tareasIniciales: Tarea[] (5 tareas de ejemplo)
+
+✅ index.css (Estilos Globales)
+   - Imports de Tailwind (@tailwind base, components, utilities)
+   - Reset básico
+   - Scrollbar personalizada
+   - Mejoras para inputs
+
+
+COMPONENTES (src/components/)
+-------------------------------
+
+✅ Filtros.tsx (110 líneas)
+   PROPS:
+   - filtros: Filtros
+   - setFiltros: Dispatch<SetStateAction<Filtros>>
+   - analistas: Analista[]
+
+   RENDERIZA:
+   - 4 dropdowns de filtro
+   - 1 campo de búsqueda general con icono
+   - Grid responsive (5 columnas en desktop)
+
+✅ TablaTask.tsx (120 líneas)
+   PROPS:
+   - tareas: Tarea[]
+   - onEditar: (tarea: Tarea) => void
+   - onEliminar: (id: string) => void
+   - onCambiarEstado: (id, estado) => void
+
+   FUNCIONES:
+   - getPrioridadColor(): Retorna clases CSS según prioridad
+   - formatearFecha(): Convierte YYYY-MM-DD a DD/MM/YYYY
+
+   RENDERIZA:
+   - Tabla con 9 columnas + columna de acciones
+   - Botones de editar/eliminar por fila
+   - Badges de estado y prioridad
+   - Hover effects en filas
+
+✅ ModalTarea.tsx (300 líneas)
+   PROPS:
+   - tarea: Tarea | null
+   - onGuardar: (tarea: Tarea) => void
+   - onCerrar: () => void
+   - analistas: Analista[]
+
+   ESTADO:
+   - formData: Tarea (formulario completo)
+
+   FUNCIONES:
+   - getEstadosSolucionDisponibles(): Retorna opciones según estado proceso
+   - handleEstadoProcesoChange(): Aplica lógica de dependencias
+   - handleSubmit(): Valida y guarda
+
+   VALIDACIONES:
+   - Campos requeridos
+   - Límites de caracteres
+   - Rangos numéricos
+   - Mensajes de error
+
+   RENDERIZA:
+   - Modal centrado con overlay
+   - Formulario con 9 campos
+   - Contadores de caracteres
+   - Campos bloqueados condicionalmente
+   - Botones Cancelar/Guardar
+
+✅ Paginacion.tsx (100 líneas)
+   PROPS:
+   - paginaActual: number
+   - totalPaginas: number
+   - onCambioPagina: (pagina: number) => void
+
+   FUNCIONES:
+   - generarPaginas(): Calcula páginas visibles con "..."
+
+   RENDERIZA:
+   - Botón Anterior
+   - Números de página (con puntos suspensivos)
+   - Botón Siguiente
+   - Estilos diferenciados para página actual
+   - Botones deshabilitados en límites
+
+
+FLUJO DE DATOS
+===============
+
+1. CARGA INICIAL
+   main.tsx → App.tsx → useState(tareasIniciales)
+
+2. RENDERIZADO
+   App.tsx → Filtros, Tabla, Paginación, Modal
+
+3. FILTRADO
+   Filtros (onChange) → setFiltros → useMemo (tareasFiltradas)
+
+4. PAGINACIÓN
+   tareasFiltradas → cálculo índices → tareasPaginadas → Tabla
+
+5. CREAR/EDITAR
+   Botón → setModalAbierto(true) → ModalTarea
+   Modal (onGuardar) → App (handleGuardarTarea) → setTareas
+
+6. ELIMINAR
+   Botón → App (handleEliminarTarea) → setTareas (filter)
+
+
+DEPENDENCIAS DEL PROYECTO
+==========================
+
+PRODUCCIÓN:
+- react: ^18.2.0                     (UI Framework)
+- react-dom: ^18.2.0                 (React DOM Renderer)
+- lucide-react: ^0.294.0             (Iconos)
+
+DESARROLLO:
+- @types/react: ^18.2.43             (TypeScript types para React)
+- @types/react-dom: ^18.2.17         (TypeScript types para React DOM)
+- @vitejs/plugin-react: ^4.2.1       (Plugin Vite para React)
+- autoprefixer: ^10.4.16             (PostCSS plugin)
+- postcss: ^8.4.32                   (CSS processor)
+- tailwindcss: ^3.3.6                (CSS Framework)
+- typescript: ^5.2.2                 (Lenguaje)
+- vite: ^5.0.8                       (Build tool)
+
+
+SCRIPTS NPM
+============
+
+npm run dev      → Inicia servidor de desarrollo (puerto 5173)
+npm run build    → Compila para producción (carpeta dist/)
+npm run preview  → Previsualiza build de producción
+
+
+TAMAÑO DEL PROYECTO
+====================
+
+LÍNEAS DE CÓDIGO (aproximado):
+
+TypeScript/TSX:
+- App.tsx:           ~200 líneas
+- Filtros.tsx:       ~110 líneas
+- TablaTask.tsx:     ~120 líneas
+- ModalTarea.tsx:    ~300 líneas
+- Paginacion.tsx:    ~100 líneas
+- types.ts:          ~40 líneas
+- data.ts:           ~60 líneas
+- main.tsx:          ~10 líneas
+TOTAL:               ~940 líneas
+
+Configuración:
+- package.json:      ~30 líneas
+- tsconfig.json:     ~20 líneas
+- vite.config.ts:    ~5 líneas
+- tailwind.config:   ~10 líneas
+TOTAL:               ~65 líneas
+
+CSS:
+- index.css:         ~50 líneas
+
+Documentación:
+- Varios archivos .md: ~1000 líneas
+
+TOTAL PROYECTO:      ~2055 líneas de código + documentación
+
+
+CARACTERÍSTICAS TÉCNICAS
+==========================
+
+✅ TypeScript 100% (sin any)
+✅ React Hooks (useState, useMemo, useEffect)
+✅ Componentes funcionales
+✅ Props tipadas
+✅ Memoización de cálculos
+✅ Tailwind CSS (utility-first)
+✅ Diseño responsive
+✅ Accesibilidad básica
+✅ Validaciones completas
+✅ Gestión de estado local
+✅ Event handlers optimizados
+
+
+PRÓXIMOS PASOS PARA DESARROLLO
+================================
+
+1. Clonar o descargar el proyecto
+2. Instalar Node.js (si no está instalado)
+3. Ejecutar: npm install
+4. Ejecutar: npm run dev
+5. Abrir: http://localhost:5173
+6. Probar todas las funcionalidades
+7. (Opcional) Implementar persistencia
+8. (Opcional) Agregar más funcionalidades
+
+
+SOPORTE Y AYUDA
+================
+
+📖 Documentación completa en archivos .md
+🔍 Código comentado y estructurado
+✅ TypeScript para autocompletado en IDE
+🎨 Tailwind para estilos rápidos
+⚡ Vite para desarrollo veloz
+
+
+========================================
+   Proyecto creado con ❤️ y Claude
+========================================
